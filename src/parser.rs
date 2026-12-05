@@ -170,9 +170,15 @@ fn collect_journalctl(quiet: bool) -> Result<Vec<FilteredLine>> {
         eprintln!("Reading journalctl output...");
     }
     let out = Command::new("journalctl")
-        .args(["-b", "0", "--no-pager"])
+        .args(["--no-pager", "_TRANSPORT=kernel"])
         .output()
         .context("Failed to run journalctl")?;
+    if !out.stderr.is_empty() {
+        eprintln!(
+            "journalctl: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        );
+    }
     let text = String::from_utf8_lossy(&out.stdout);
     Ok(process_text(&text))
 }
